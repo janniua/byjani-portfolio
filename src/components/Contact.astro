@@ -1,0 +1,105 @@
+---
+import { t, type Lang } from "../i18n/ui";
+import { SITE, mailto } from "../data/site";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+---
+
+<section class="contact section" id="contacto">
+  <div class="container">
+    <p class="eyebrow">{tr.contact.eyebrow}</p>
+    <h2 class="display contact__title">{tr.contact.title}</h2>
+    <p class="contact__body">{tr.contact.body}</p>
+
+    <div class="contact__actions">
+      <a href={mailto} class="btn btn--solid contact__btn">
+        ✉ {tr.contact.email}
+      </a>
+      <a
+        href={SITE.whatsapp}
+        class="btn contact__btn"
+        target="_blank"
+        rel="noopener"
+      >
+        ↗ {tr.contact.whatsapp}
+      </a>
+    </div>
+
+    <div class="contact__social">
+      <span class="contact__social-label">{tr.contact.instagram}</span>
+      {
+        SITE.instagram.map((ig) => (
+          <a href={ig.url} target="_blank" rel="noopener" class="ul-link draw-link contact__ig">
+            {ig.handle}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .contact .eyebrow {
+    color: color-mix(in srgb, var(--bg) 70%, transparent);
+  }
+  .contact__title {
+    font-size: clamp(2.4rem, 9vw, 7.5rem);
+    margin: 1rem 0 1.5rem;
+    max-width: 16ch;
+  }
+  .contact__body {
+    max-width: 44ch;
+    font-size: clamp(1.05rem, 0.5vw + 1rem, 1.35rem);
+    color: color-mix(in srgb, var(--bg) 82%, transparent);
+    margin: 0 0 2.5rem;
+  }
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .contact__btn {
+    border-color: var(--bg);
+    color: var(--bg);
+  }
+  .contact__btn.btn--solid {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .contact__btn.btn--solid:hover {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  .contact__btn:not(.btn--solid):hover {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .contact__social {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid color-mix(in srgb, var(--bg) 22%, transparent);
+  }
+  .contact__social-label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: color-mix(in srgb, var(--bg) 60%, transparent);
+  }
+  .contact__ig {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+  }
+</style>

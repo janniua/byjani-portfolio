@@ -1,0 +1,60 @@
+---
+import { Image } from "astro:assets";
+import logoDark from "../assets/brand/logo-dark.png";
+import { t, homeUrl, type Lang } from "../i18n/ui";
+import { SITE } from "../data/site";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <a href={homeUrl(lang)} class="footer__logo" aria-label="by: JANI">
+      <Image src={logoDark} alt="by: JANI" width={140} densities={[1.5, 2]} />
+    </a>
+    <p class="footer__tag">{tr.footer.tagline}</p>
+    <div class="footer__bottom">
+      <span>© {year} {SITE.author}</span>
+      <span class="footer__made">{tr.footer.made}</span>
+      <a href="#top" class="ul-link draw-link footer__top">↑ {tr.footer.backTop}</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding: clamp(2.5rem, 6vw, 4rem) 0 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .footer__logo :global(img) {
+    width: clamp(120px, 14vw, 160px);
+    height: auto;
+  }
+  .footer__tag {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    margin: 1.25rem 0 2.5rem;
+  }
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .footer__top {
+    margin-left: auto;
+    color: var(--ink);
+  }
+</style>

@@ -1,0 +1,308 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Nav from "./Nav.astro";
+import Footer from "./Footer.astro";
+import { projects, getProject } from "../data/projects";
+import { getHero, getGallery } from "../lib/media";
+import {
+  t,
+  homeUrl,
+  projectUrl,
+  altLangUrl,
+  type Lang,
+} from "../i18n/ui";
+import { SITE } from "../data/site";
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+const { lang, slug } = Astro.props;
+const tr = t(lang);
+const project = getProject(slug)!;
+const hero = getHero(slug);
+const gallery = getGallery(slug);
+
+const idx = projects.findIndex((p) => p.slug === slug);
+const prev = projects[(idx - 1 + projects.length) % projects.length];
+const next = projects[(idx + 1) % projects.length];
+
+const title = `${project.name} — by: JANI`;
+const desc = project.tagline[lang];
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={desc}
+  altUrl={altLangUrl(lang, "project", slug)}
+>
+  <span id="top"></span>
+  <Nav lang={lang} kind="project" slug={slug} />
+
+  <main class="proj" style={`--accent:${project.accent}`}>
+    <article>
+      <!-- header -->
+      <header class="proj__head container section">
+        <a href={`${homeUrl(lang)}#proyectos`} class="ul-link draw-link proj__back">
+          ← {tr.project.backToWork}
+        </a>
+        <p class="eyebrow proj__cat">{project.category[lang]}</p>
+        <h1 class="display proj__name">{project.name}</h1>
+        <p class="proj__tagline">{project.tagline[lang]}</p>
+
+        <dl class="proj__meta">
+          <div>
+            <dt>{tr.project.year}</dt>
+            <dd>{project.year}</dd>
+          </div>
+          <div>
+            <dt>{tr.project.category}</dt>
+            <dd>{project.category[lang]}</dd>
+          </div>
+          <div class="proj__meta-services">
+            <dt>{tr.project.services}</dt>
+            <dd>{project.services[lang].join(" · ")}</dd>
+          </div>
+        </dl>
+      </header>
+
+      <!-- hero -->
+      {
+        hero && (
+          <div class="proj__hero container">
+            <Image
+              src={hero}
+              alt={`${project.name} — ${project.category[lang]}`}
+              widths={[600, 1000, 1600, 2000]}
+              sizes="(max-width: 1480px) 100vw, 1480px"
+              class="proj__hero-img"
+            />
+          </div>
+        )
+      }
+
+      <!-- summary -->
+      <section class="proj__intro container section">
+        <div class="proj__intro-grid">
+          <p class="eyebrow">{tr.work.eyebrow}</p>
+          <div class="proj__text">
+            {project.summary[lang].map((para) => <p>{para}</p>)}
+          </div>
+        </div>
+      </section>
+
+      <!-- gallery -->
+      {
+        gallery.length > 0 && (
+          <section class="proj__gallery container">
+            <p class="eyebrow proj__gallery-label">{tr.project.gallery}</p>
+            <div class="proj__masonry">
+              {gallery.map((img, i) => (
+                <figure class="proj__shot reveal">
+                  <Image
+                    src={img}
+                    alt={`${project.name} — ${i + 1}`}
+                    widths={[480, 800, 1200]}
+                    sizes="(max-width: 760px) 100vw, 50vw"
+                    loading="lazy"
+                  />
+                </figure>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <!-- prev / next -->
+      <nav class="proj__pager container">
+        <a href={projectUrl(lang, prev.slug)} class="proj__pager-link proj__pager-prev">
+          <span class="proj__pager-label">← {tr.project.prev}</span>
+          <span class="proj__pager-name">{prev.name}</span>
+        </a>
+        <a href={projectUrl(lang, next.slug)} class="proj__pager-link proj__pager-next">
+          <span class="proj__pager-label">{tr.project.next} →</span>
+          <span class="proj__pager-name">{next.name}</span>
+        </a>
+      </nav>
+
+      <!-- CTA -->
+      <section class="proj__cta">
+        <div class="container">
+          <h2 class="display proj__cta-title">{tr.project.cta}</h2>
+          <a href={`mailto:${SITE.email}`} class="btn btn--solid proj__cta-btn">
+            ✉ {tr.project.ctaBtn}
+          </a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <Footer lang={lang} />
+</Base>
+
+<style>
+  .proj__back {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: inline-block;
+    margin-bottom: clamp(2rem, 6vw, 4rem);
+  }
+  .proj__cat {
+    margin-bottom: 1rem;
+  }
+  .proj__name {
+    font-size: clamp(3rem, 16vw, 13rem);
+    line-height: 0.82;
+    color: var(--accent);
+  }
+  .proj__tagline {
+    font-size: clamp(1.3rem, 1vw + 1.1rem, 2.2rem);
+    font-weight: 500;
+    max-width: 24ch;
+    margin: 1.5rem 0 0;
+    line-height: 1.2;
+  }
+  .proj__meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2rem;
+    margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .proj__meta dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-bottom: 0.4rem;
+  }
+  .proj__meta dd {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .proj__meta-services {
+    grid-column: 1 / -1;
+  }
+
+  .proj__hero {
+    margin-top: 1rem;
+  }
+  .proj__hero-img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: var(--bg-warm);
+  }
+
+  .proj__intro-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .proj__text {
+    max-width: 60ch;
+  }
+  .proj__text :global(p) {
+    font-size: clamp(1.15rem, 0.6vw + 1rem, 1.6rem);
+    line-height: 1.5;
+    margin: 0 0 1.5rem;
+  }
+  @media (min-width: 900px) {
+    .proj__intro-grid {
+      grid-template-columns: 1fr 2fr;
+      align-items: start;
+    }
+  }
+
+  .proj__gallery {
+    padding-bottom: clamp(3rem, 8vw, 6rem);
+  }
+  .proj__gallery-label {
+    display: block;
+    margin-bottom: 1.5rem;
+  }
+  .proj__masonry {
+    columns: 1;
+    column-gap: clamp(1rem, 2.5vw, 2rem);
+  }
+  @media (min-width: 760px) {
+    .proj__masonry {
+      columns: 2;
+    }
+  }
+  .proj__shot {
+    break-inside: avoid;
+    margin: 0 0 clamp(1rem, 2.5vw, 2rem);
+  }
+  .proj__shot :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    background: var(--bg-warm);
+  }
+
+  .proj__pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding-block: clamp(2rem, 5vw, 4rem);
+    border-top: 1px solid var(--line);
+  }
+  .proj__pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .proj__pager-next {
+    text-align: right;
+  }
+  .proj__pager-label {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+  }
+  .proj__pager-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(1.5rem, 4vw, 2.75rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    transition: color 0.25s ease;
+  }
+  .proj__pager-link:hover .proj__pager-name {
+    color: var(--blue);
+  }
+
+  .proj__cta {
+    background: var(--ink);
+    color: var(--bg);
+    padding-block: clamp(3.5rem, 9vw, 7rem);
+    text-align: center;
+  }
+  .proj__cta-title {
+    font-size: clamp(2rem, 7vw, 5.5rem);
+    max-width: 18ch;
+    margin: 0 auto 2.5rem;
+  }
+  .proj__cta-btn {
+    background: var(--bg);
+    color: var(--ink);
+    border-color: var(--bg);
+  }
+  .proj__cta-btn:hover {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+</style>

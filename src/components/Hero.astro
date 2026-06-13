@@ -1,0 +1,89 @@
+---
+import { t, type Lang } from "../i18n/ui";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = t(lang);
+---
+
+<section class="hero">
+  <div class="container">
+    <p class="eyebrow hero__eyebrow">{tr.hero.eyebrow}</p>
+    <h1 class="display hero__title">
+      <span class="hero__line">{tr.hero.line1}</span>
+      <span class="hero__line">{tr.hero.line2}</span>
+      <span class="hero__line hero__line--accent"
+        >{tr.hero.line3}<span class="reg">®</span></span
+      >
+    </h1>
+    <div class="hero__bottom">
+      <p class="hero__sub">{tr.hero.sub}</p>
+      <a href="#proyectos" class="hero__scroll ul-link">
+        <span class="hero__arrow" aria-hidden="true">↓</span>
+        {tr.hero.scroll}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(2.5rem, 6vw, 5rem);
+    padding-bottom: clamp(2.5rem, 6vw, 5rem);
+  }
+  .hero__eyebrow {
+    margin-bottom: clamp(1.5rem, 4vw, 3rem);
+  }
+  .hero__title {
+    display: flex;
+    flex-direction: column;
+  }
+  .hero__line {
+    display: block;
+    overflow: hidden;
+  }
+  .hero__line--accent {
+    color: var(--blue);
+  }
+  .hero__bottom {
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: end;
+  }
+  .hero__sub {
+    max-width: 46ch;
+    font-size: clamp(1.05rem, 0.5vw + 1rem, 1.35rem);
+    line-height: 1.45;
+    color: var(--ink);
+    margin: 0;
+  }
+  .hero__scroll {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: max-content;
+  }
+  .hero__arrow {
+    display: inline-block;
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+  @media (min-width: 900px) {
+    .hero__bottom {
+      grid-template-columns: 1.2fr 1fr;
+    }
+    .hero__scroll {
+      justify-self: end;
+    }
+  }
+</style>
